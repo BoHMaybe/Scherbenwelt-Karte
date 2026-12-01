@@ -177,3 +177,9 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - Layout „Klassenbogen“: 12 Klassen nach den gelieferten Klassenbögen (Seite 1 Character/Klassenteil/Vitals/Gear/Skills, Seite 2 Money/Ausrüstung/Feats/Background, Zauberseite), eigene neutrale Symbole. Klasse automatisch (höchste Stufe, Gleichstand erste), im Bogen umstellbar (`lokal.k._klasse`).
 - Merkmalslisten der Vorlage mit Abgleich gegen den Import; Ressourcen aus „Name • n / Rest“, Kurze/Lange Rast. Freie Felder `lokal.k`, Ressourcen `lokal.res` (nicht prüfpflichtig, vom Update unberührt).
 - Tests: `v1105/t_kl.py <scratchpad> <Arbeitsstand.html>`, `v1105/t_iph.py <scratchpad>`.
+
+## V11.06 · Hausregeln aus den Tabellenbildern (Stufe 7e)
+- `v1106/apply1106.py <v11_05.html> <aus.html> <scherbenwelt-sl/regeln/hausregeln.json>` ersetzt die eingesetzten Hausregeln (v2) und baut `patch1106.js` ein, danach `v1098/oeko_cache.py`. Regelinhalte nur im privaten SL-Repo.
+- Tabellen mit `eigen` werden je Charakter frei geführt (`neben.jobs[].eig`, nicht prüfpflichtig); Schnellwahl der Punkte (`schnell`); Würfel auf Bogenfelder (`f:Feld`); Regeln mit Originalnummern; Tabellenfußnoten (`fuss`).
+- AP-Käufe mit Klasse und Charakterstufe (`kl`, `st`, prüfpflichtig; Käufe ohne beide behalten ihren Fingerabdruck), Hauptklasse `neben.ap.haupt` (frei), Regelhinweise aus `ap.pruef` (stufe, klasseStufe, eigenFremd).
+- Tests: `v1106/t_neben.py <scratchpad> <Arbeitsstand.html> <ausgabe>`, `v1106/t_lokal.py <scratchpad> <Spielerkarte.html>`, `v1106/t_online.py <scratchpad>`.
