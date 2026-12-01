@@ -147,3 +147,7 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - Ablage: offene Würfe `scherbenwelt-tisch/wuerfe/<benutzer>.json`, Würfelstil `scherbenwelt-tisch/stil/<benutzer>.json`, verdeckte Würfe `<Spieler-Repo>/wuerfe/verdeckt.json` bzw. `scherbenwelt-sl/tisch/sl-verdeckt.json`, Flüstern `<Spieler-Repo>/fluestern/spieler.json` (Spieler) und `fluestern/sl.json` (SL); je Benutzer 300 Würfe, Nachrichten 90 Tage.
 - Abfrage im Takt von `steuerung/zeitplan.json`, zusätzlich beim Öffnen der Fenster. Spieler schreiben mit dem Token „eigen“ (Zugriff auf eigenes Repo und scherbenwelt-tisch).
 - Test: `v1100/t2.py` (nachgebautes GitHub mit Tisch-Repo; Spieler bernd und SL: Würfe offen/verdeckt, Flüstern, Schiffsbogen-Würfel, Würfelstil, 90-Tage-Löschung).
+
+## V11.01 · Spielerbogen Heere: Faktoren je Lage
+- `v1101/apply1101.py <v11_00.html> <aus.html>` baut `patch1101.js` ein (nur Programm), danach `v1098/oeko_cache.py`.
+- `v1097HeerDaten` erhält `kk` aus `v97Calc('army',a)` (Kampfkraft je Zeile, F, alle Lagen mit Faktor und Kampfkraft, inkl. SL-Handfaktoren) und, wo ein Kampfwert besteht, „Kämpfen wie“ aus `v1zxEff(a)`. Der Bogen zeigt die Tabellen „Kampfkraft (Köpfe × Faktor)“ und „Faktoren je Lage“ vor „Lage am Heimatort“. Keine Änderung an Werten oder Rechnung.
