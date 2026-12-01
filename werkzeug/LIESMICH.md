@@ -159,3 +159,10 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - Charakter aktualisieren: Ersatz je Feldgruppe (Merkmale, Aktionen, Ausrüstung, Waffen, Zauber, Rettungswurf/Fertigkeit je Eintrag, sonst je Feld); leere Felder/Bereiche behalten den bisherigen Wert. Laufende Werte nur, wenn die Datei sie enthält. Nebenjobs nie.
 - Freigabe wie Schiffe/Gebäude (Fingerabdruck über `d`); Änderungsliste seit Freigabe, SL kann auf den freigegebenen Stand zurücksetzen. Würfe vom Bogen tragen „· Bogen nicht freigegeben“, solange kein gültiger Stempel besteht.
 - Test: `v1102/t_online.py <scratchpad>` (nachgebautes GitHub; Spieler bernd iPhone, SL Desktop: Import, Stempel, Freigabe, Update, Änderungsliste, Zurücksetzen).
+
+## V11.03 · Nebenjobs und Alternativpunkte (Stufe 7b)
+- `v1103/apply1103.py <v11_02.html> <aus.html> <scherbenwelt-sl/regeln/hausregeln.json>` baut `patch1103.js` ein und setzt die Hausregeln als `V1103_REG` ein; danach `v1098/oeko_cache.py`.
+- Hausregeln nur privat: `scherbenwelt-sl/regeln/` (Vorlage, `hausregeln_bauen.py`, `hausregeln.json`). Das Werkzeug enthält keine Regelinhalte.
+- Je Charakter `neben` = {jobs:[{k,aus,log:[{t,p,x}]}], ap:{gesamt,kaeufe:[…]}}; Import/Update aus D&D Beyond berührt `neben` nie. Stempel (Fingerabdruck) über importierte Daten + gewählte Jobs + AP; ohne Jobs/AP identisch zu V11.02. Punkteeinträge frei, Stufe aus Tabelle, Großmeister-Grenze und Tageslimit aus den Regeldaten.
+- Neu: Seiten „Nebenjobs“ und „Alternativpunkte“, Übersicht auf „Bogen“, Jobauswahl beim Anlegen und später, „Neuer Charakter ohne Bogen (nur Nebenjobs)“, „Als Datei sichern“ / „Bogen aus Datei einlesen“ (Format `scherbenwelt-charakter`).
+- Tests: `v1103/t_lokal.py <scratchpad> <Arbeitsstand.html>`, `v1103/t_online.py <scratchpad>`.
