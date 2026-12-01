@@ -171,3 +171,9 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - `v1104/apply1104.py <v11_03.html> <aus.html>` baut `patch1104.js` ein (nur Programm), danach `v1098/oeko_cache.py`.
 - Layouts „D&D 2024“ (2 Seiten), „D&D 5e (2014)“ (3 Seiten), „Alternativ“ (1 Seite) neben „D&D Beyond“; Nachbau der Anordnung ohne Logos/Grafiken der Vorlagen. Gleiche Daten, Würfel, laufende Werte, Nebenjobs/AP-Seiten im Stil des Layouts. Auswahl je Charakter (`layout`, nicht prüfpflichtig).
 - Tests: `v1104/t_lay.py <scratchpad> <Arbeitsstand.html>`, `v1104/t_iph.py <scratchpad>`.
+
+## V11.05 · Klassenbögen (Stufe 7d)
+- `v1105/apply1105.py <v11_04.html> <aus.html>` baut `patch1105.js` ein (nur Programm), danach `v1098/oeko_cache.py`.
+- Layout „Klassenbogen“: 12 Klassen nach den gelieferten Klassenbögen (Seite 1 Character/Klassenteil/Vitals/Gear/Skills, Seite 2 Money/Ausrüstung/Feats/Background, Zauberseite), eigene neutrale Symbole. Klasse automatisch (höchste Stufe, Gleichstand erste), im Bogen umstellbar (`lokal.k._klasse`).
+- Merkmalslisten der Vorlage mit Abgleich gegen den Import; Ressourcen aus „Name • n / Rest“, Kurze/Lange Rast. Freie Felder `lokal.k`, Ressourcen `lokal.res` (nicht prüfpflichtig, vom Update unberührt).
+- Tests: `v1105/t_kl.py <scratchpad> <Arbeitsstand.html>`, `v1105/t_iph.py <scratchpad>`.
