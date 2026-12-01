@@ -151,3 +151,11 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 ## V11.01 · Spielerbogen Heere: Faktoren je Lage
 - `v1101/apply1101.py <v11_00.html> <aus.html>` baut `patch1101.js` ein (nur Programm), danach `v1098/oeko_cache.py`.
 - `v1097HeerDaten` erhält `kk` aus `v97Calc('army',a)` (Kampfkraft je Zeile, F, alle Lagen mit Faktor und Kampfkraft, inkl. SL-Handfaktoren) und, wo ein Kampfwert besteht, „Kämpfen wie“ aus `v1zxEff(a)`. Der Bogen zeigt die Tabellen „Kampfkraft (Köpfe × Faktor)“ und „Faktoren je Lage“ vor „Lage am Heimatort“. Keine Änderung an Werten oder Rechnung.
+
+## V11.02 · Spielerbögen › Charaktere: Import aus D&D Beyond (Stufe 7a)
+- `v1102/apply1102.py <v11_01.html> <aus.html>` baut `pdf1102.js` + `patch1102.js` ein (nur Programm), danach `v1098/oeko_cache.py`.
+- `pdf1102.js`: eigener PDF-Formularleser im Browser (Felder mit Name, Wert, Seite, Lage; Literal-/Hex-/UTF-16-Texte, PDFDocEncoding, komprimierte Objektverzeichnisse über `SWECO.inflate`). Prüfung gegen pypdf: 1.378/1.378 Felder gleich (`v1102/t_pdf_node.js`).
+- Ablage nur privat: `<Spieler-Repo>/boegen/charaktere.json` (Charaktere: `d` = importierte Daten {f Felder, z Zauber, zs Zaubergrade, zk Zauberwirken}, `lokal` = laufende Werte, vorbereitete Zauber, verbrauchte Plätze, `neben` = Nebenjobs (vorgesehen), `quelle`), `<Spieler-Repo>/boegen/charakter-frei.json` (freigegebener Vergleichsstand, schreibt die SL), Stempel `charaktere:<id>` in `scherbenwelt-sl/online/freigaben.json`. Die PDF wird nicht gespeichert; Einstimmung wird nicht übernommen.
+- Charakter aktualisieren: Ersatz je Feldgruppe (Merkmale, Aktionen, Ausrüstung, Waffen, Zauber, Rettungswurf/Fertigkeit je Eintrag, sonst je Feld); leere Felder/Bereiche behalten den bisherigen Wert. Laufende Werte nur, wenn die Datei sie enthält. Nebenjobs nie.
+- Freigabe wie Schiffe/Gebäude (Fingerabdruck über `d`); Änderungsliste seit Freigabe, SL kann auf den freigegebenen Stand zurücksetzen. Würfe vom Bogen tragen „· Bogen nicht freigegeben“, solange kein gültiger Stempel besteht.
+- Test: `v1102/t_online.py <scratchpad>` (nachgebautes GitHub; Spieler bernd iPhone, SL Desktop: Import, Stempel, Freigabe, Update, Änderungsliste, Zurücksetzen).
