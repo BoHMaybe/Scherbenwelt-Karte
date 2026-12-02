@@ -183,3 +183,10 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - Tabellen mit `eigen` werden je Charakter frei geführt (`neben.jobs[].eig`, nicht prüfpflichtig); Schnellwahl der Punkte (`schnell`); Würfel auf Bogenfelder (`f:Feld`); Regeln mit Originalnummern; Tabellenfußnoten (`fuss`).
 - AP-Käufe mit Klasse und Charakterstufe (`kl`, `st`, prüfpflichtig; Käufe ohne beide behalten ihren Fingerabdruck), Hauptklasse `neben.ap.haupt` (frei), Regelhinweise aus `ap.pruef` (stufe, klasseStufe, eigenFremd).
 - Tests: `v1106/t_neben.py <scratchpad> <Arbeitsstand.html> <ausgabe>`, `v1106/t_lokal.py <scratchpad> <Spielerkarte.html>`, `v1106/t_online.py <scratchpad>`.
+
+## V11.07 · Ablehnen mit Begründung, Nachricht an Spieler, Zufallszahl, Entscheidungsrad
+- `v1107/apply1107.py <v11_06.html> <aus.html> [<zusatz.js> [<wert.txt>]]` baut `patch1107.js` (und optional einen weiteren Programmteil) ein, danach `v1098/oeko_cache.py`.
+- Prüfstempel (Charaktere, Schiffe, Gebäude): „Ablehnen“ mit Pflicht-Begründung, abgelegt als `ab:{fp,zeit,x}` je Bogen in `online/freigaben.json` (gilt für genau diesen Stand); abgelehnte Bögen zählen nicht als offen. Heer-Anträge: Ablehnen nur mit Begründung.
+- Freigeben, Nur Hinweis, Ablehnen schicken automatisch eine Flüster-Nachricht der Spielleitung an den Spieler.
+- Würfelfenster: Reiter „Zufallszahl“ (Kugel im eigenen Würfelstil) und „Rad“ (bis 12 Felder à 50 Zeichen, 3 s). Ergebnisse wie Würfe (`typ:'zahl'|'rad'`).
+- Test: `v1107/t_zahlrad.py <scratchpad> <Arbeitsstand.html> <ausgabe>`.
