@@ -190,3 +190,9 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - Freigeben, Nur Hinweis, Ablehnen schicken automatisch eine Flüster-Nachricht der Spielleitung an den Spieler.
 - Würfelfenster: Reiter „Zufallszahl“ (Kugel im eigenen Würfelstil) und „Rad“ (bis 12 Felder à 50 Zeichen, 3 s). Ergebnisse wie Würfe (`typ:'zahl'|'rad'`).
 - Test: `v1107/t_zahlrad.py <scratchpad> <Arbeitsstand.html> <ausgabe>`.
+
+## V11.08 · Ansehen der Gruppe bei Fraktionen (Tabellen › Ansehen)
+- `v1108/apply1108.py <v11_07.html> <aus.html>`, danach `v1098/oeko_cache.py`. Nur Programm; Daten live im SL-Repo (`online/ansehen.json` nur SL, `online/ansehen-spieler.json` für Spieler), erzeugt mit dem privaten Baukript im SL-Repo.
+- Skala −100…+100, 11 Stufen (Neutral −9…+9, je Stufe 18 Punkte). SL sieht Wert und Stufe, Spieler nur freigeschaltete Fraktionen mit Stufe, gegliedert nach Scherben.
+- Schlüssel Machtgruppen `mg:<Scherbe>|<Kennung>` (Kennungen kommen in mehreren Scherben vor), Religionen und Söldner `ka:<Artikel-ID>`.
+- Ereignisse: einzeln, mit Beziehungen (Partner anteilig, Partner der Partner mit Faktor zweite Stufe; einseitig genannte Beziehungen gelten beidseitig), global nach Merkmal; Vorschau, Protokoll, Rückgängig. Beziehungen zwischen Scherben erscheinen im Kompendium.
