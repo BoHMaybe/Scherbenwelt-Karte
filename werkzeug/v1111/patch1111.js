@@ -145,5 +145,5 @@ function v1111Init(){if(V1111._init)return;V1111._init=1;const ok=()=>V911.tab==
   +'.v1111c{display:inline-block;margin:0 4px 4px 0;padding:2px 7px;border-radius:4px;background:#efe4c8;font-size:12.5px}.v1111c.kr{outline:2px solid #b07a10;font-weight:600}'
   +'.v1111hilfe h5{margin:12px 0 4px;color:#e8c878}.v1111hilfe p,.v1111hilfe li{font-size:13px;line-height:1.45}.v1111hilfe details{margin:4px 0}.v1111hilfe summary{cursor:pointer;color:#e8c878}.v1111hw{overflow-x:auto}'
   +'.v1111ht{border-collapse:collapse;font-size:12.5px;margin:4px 0 8px}.v1111ht th,.v1111ht td{padding:3px 7px;border-bottom:1px solid rgba(201,180,138,.25);text-align:left;vertical-align:top}.v1111ht th{color:#c9b48a;font-weight:600}'
-  +'.v1111qt input{width:58px}.v1111qt select{max-width:200px}@media(max-width:640px){.v1111lab{grid-template-columns:1fr}}</style>')}catch(e){}}
+  +'.v1108 .v911-modes button.on{background:#5a2a6a!important;color:#fff!important;border-color:#3a1a4a!important}.v1111qt input{width:58px}.v1111qt select{max-width:200px}@media(max-width:640px){.v1111lab{grid-template-columns:1fr}}</style>')}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v1111Init);else v1111Init();
