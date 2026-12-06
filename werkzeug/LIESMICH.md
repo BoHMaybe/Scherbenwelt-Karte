@@ -196,3 +196,7 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 - Skala −100…+100, 11 Stufen (Neutral −9…+9, je Stufe 18 Punkte). SL sieht Wert und Stufe, Spieler nur freigeschaltete Fraktionen mit Stufe, gegliedert nach Scherben.
 - Schlüssel Machtgruppen `mg:<Scherbe>|<Kennung>` (Kennungen kommen in mehreren Scherben vor), Religionen und Söldner `ka:<Artikel-ID>`.
 - Ereignisse: einzeln, mit Beziehungen (Partner anteilig, Partner der Partner mit Faktor zweite Stufe; einseitig genannte Beziehungen gelten beidseitig), global nach Merkmal; Vorschau, Protokoll, Rückgängig. Beziehungen zwischen Scherben erscheinen im Kompendium.
+
+## V11.09 · Überkategorien der Machtgruppen (nur Spielleitung)
+- `v1109/apply1109.py <v11_08.html> <aus.html>`, danach `v1098/oeko_cache.py`. Zuordnung je Machtgruppe in `online/ansehen.json` (`o[k].k`, Namen/Reihenfolge in `kat`), erzeugt mit dem privaten Baukript im SL-Repo.
+- Anzeige nur SL: Absatz „Kategorien“ am Anfang des Abschnitts „Spielleitung“ im Kompendium (Inhalte unverändert) und Spalte „Kategorien“ in Tabellen › Ansehen › Fraktionen.
