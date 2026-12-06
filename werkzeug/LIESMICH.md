@@ -200,3 +200,10 @@ Reihenfolge: `v1098/auslagern98.py <v10_97.html> <A.html> <gh-pages>` → `v1098
 ## V11.09 · Überkategorien der Machtgruppen (nur Spielleitung)
 - `v1109/apply1109.py <v11_08.html> <aus.html>`, danach `v1098/oeko_cache.py`. Zuordnung je Machtgruppe in `online/ansehen.json` (`o[k].k`, Namen/Reihenfolge in `kat`), erzeugt mit dem privaten Baukript im SL-Repo.
 - Anzeige nur SL: Absatz „Kategorien“ am Anfang des Abschnitts „Spielleitung“ im Kompendium (Inhalte unverändert) und Spalte „Kategorien“ in Tabellen › Ansehen › Fraktionen.
+
+## V11.10 · Ansehen: Filter, Wirkung, Änderung lokal/übergreifend und nach Kategorie, Verknüpfungen
+- `v1110/apply1110.py <v11_09.html> <aus.html>`, danach `v1098/oeko_cache.py`. Nur Programm; Regeln für Kategorie-Änderungen in `online/ansehen.json` (`kord` geordnete Kategorien, `kdrei` [mitgehen anteilig, fallen anteilig, fallen gleich], `kant`).
+- Tabellen › Ansehen (SL und Spieler): Filter Name und Kategorie/Wert; Symbol „i“ je Eintrag mit Wirkung einer Verbesserung (SL mit Namen, Spieler nur Zahlen) und Kategorien; Spieler sehen nur freigeschaltete Einträge.
+- SL: „Ändern“ je Fraktion (lokal / übergreifend nach Beziehungen), „Änderung nach Kategorie“ (lokal / übergreifend nach Spektrum bzw. Dreierregel), Knopf „Ansehen-Event“ (Platzhalter).
+- Freischalten ⇄ Kompendium-Labels (Abfragen), Reisejournal fragt am Zielpunkt ansässige Machtgruppen ab (geheime rot markiert, bei Freischaltung auch im Kompendium freigegeben).
+- Kompendium: Kategorien im Machtgruppen-Artikel, für Spieler geschwärzt bis zur Freigabe (`copen['v1110k:<Artikel-ID>']`).
