@@ -101,17 +101,24 @@ function v1111Komp(){try{if(atlas.player||!v1108Sl()||!V1108.d)return;const a=ty
   +(L.length?'<div class="comp-tblw"><table class="comp-tbl v1111qt"><tr><th>Art</th><th>Feld</th><th>Inhalt</th><th>Wert</th><th>Status</th><th>Wirkung</th></tr>'+L.map(t=>{const z=v1111QZust(a.id,t);
    return '<tr><td>'+V1111_QT[t.ty].n+'</td><td>'+esc(t.l)+'</td><td title="'+esc(t.x)+'">'+esc(t.x.length>140?t.x.slice(0,137)+'…':t.x)+'</td><td><input type="number" min="10" max="50" step="5" data-v1111qw="'+esc(t.key)+'" value="'+z.w+'"></td>'
     +'<td><select data-v1111qs="'+esc(t.key)+'">'+V1111_QT[t.ty].S.map(([k,l,f])=>'<option value="'+k+'"'+(z.s===k?' selected':'')+'>'+esc(l)+(f?' ('+(f>0?'+':'−')+(Math.abs(f)===1?'':'½ ')+'Wert)':'')+'</option>').join('')+'</select></td><td class="v1108w">'+(z.e?(z.e>0?'+':'')+z.e:'–')+'</td></tr>'}).join('')+'</table></div>'
-   +'<p class="v911-note">Ein Statuswechsel ändert das Ansehen dieser Fraktion sofort (lokal) und steht im Protokoll. Werte sind nach Schwere vorbelegt und änderbar.</p>':'<p class="v911-note">Keine Quests, Probleme oder Geheimnisse im Artikel.</p>');
+   +'<p class="v911-note">Ein Statuswechsel ändert das Ansehen sofort; vorher wird gefragt, ob lokal oder übergreifend. Er steht im Protokoll. Werte sind nach Schwere vorbelegt und änderbar.</p>':'<p class="v911-note">Keine Quests, Probleme oder Geheimnisse im Artikel.</p>');
  const kat=host.querySelector('.v1109kat'),h2=[...host.querySelectorAll('h2.comp-sec')].find(x=>/^Spielleitung/.test(x.textContent.trim()));
  if(kat&&h2&&kat.previousElementSibling===h2)kat.parentNode.insertBefore(d,kat.nextSibling);else if(h2)h2.parentNode.insertBefore(d,h2.nextSibling);else (host.querySelector('.comp-page')||host).appendChild(d)}catch(e){console.warn('Quests/Kompendium',e)}}
 {const _c=compRender;compRender=function(){const r=_c.apply(this,arguments);v1111Komp();return r}}
+function v1111QWeg(o,d,T,ent,z){const P=v1110PlanOrg(o,d,true),n=Math.max(0,P.size-1);return new Promise(res=>{let r=null;
+ const m=v1110Modal('<h4>'+esc(T.n)+' · Ansehen eintragen</h4><p>'+esc(ent.l)+': Änderung <b>'+(d>0?'+':'')+d+'</b> bei '+esc(z.n)+'.</p><p>Lokal ändert nur diese Fraktion. Übergreifend ändern sich zusätzlich <b>'+n+'</b> Partner und Partner der Partner anteilig (wie „Übergreifend“ im Ereignis-Formular).</p>'
+  +'<div class="v1086bar"><button type="button" class="swgo" data-v1111w="lokal">Lokal</button><button type="button" class="swgo" data-v1111w="ue">Übergreifend ('+n+')</button><button type="button" data-v1111w="nein">Abbrechen</button></div>');
+ const done=v=>{if(r)return;r=v;m.remove();res(v==='ue'?P:v==='lokal'?new Map([[o,{d,w:'Ziel'}]]):null)};
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-v1111w]');if(b){e.stopPropagation();done(b.dataset.v1111w)}else if(e.target===m)done('nein')},true)})}
 async function v1111QSetze(aid,key,neu){const D=V1108.d,k=Object.keys(D.o).find(x=>D.o[x].art==='mg'&&D.o[x].a===aid);if(!k){status('Keine Ansehensfraktion zu diesem Artikel.',true);return}
- const ent=(V1111.qc[aid]||[]).find(x=>x.key===key);if(!ent)return;const T=V1111_QT[ent.ty];let d=0;
+ const ent=(V1111.qc[aid]||[]).find(x=>x.key===key);if(!ent)return;const T=V1111_QT[ent.ty],neuB=()=>{const el=document.querySelector('.v1111q');if(el)el.remove();v1111Komp()};
+ const z0=v1111QZust(aid,ent),w1=neu.w!=null?Math.max(10,Math.min(50,Math.round(+neu.w||0))):z0.w,s1=neu.s||z0.s,f1=(T.S.find(x=>x[0]===s1)||[0,0,0])[2],d0=Math.round(w1*f1)-z0.e;
+ let P=null;if(d0){P=await v1111QWeg(k,d0,T,ent,D.o[k]);if(!P){status('Nicht eingetragen.');neuB();return}}const ue=!!(P&&P.size>1);let d=0;
  await v1108Sichern(o=>{const A=(o.qs=o.qs||{})[aid]=(o.qs[aid]||{}),q=A[key]?Object.assign({},A[key]):{w:ent.w0,s:T.S[0][0],e:0},vor={w:q.w,s:q.s,e:q.e||0};
-  if(neu.w!=null)q.w=Math.max(10,Math.min(50,Math.round(+neu.w||0)));if(neu.s)q.s=neu.s;const f=(T.S.find(x=>x[0]===q.s)||[0,0,0])[2],e=Math.round(q.w*f);d=e-vor.e;q.e=e;A[key]=q;
-  const z=o.o[k],ch=[];if(d&&z){const v=z.w,n=v1108Clamp(v+d);z.w=n;ch.push([k,v,n])}
-  if(d||vor.s!==q.s)o.log=(o.log||[]).concat([{id:'ev'+Date.now().toString(36),t:new Date().toISOString(),m:'quest',zt:z?z.n:'',dw:d,g:T.n+' · '+ent.l+': '+v1111QStN(ent.ty,vor.s)+' → '+v1111QStN(ent.ty,q.s)+(vor.w!==q.w?' (Wert '+vor.w+' → '+q.w+')':''),ch,qa:aid,qk:key,qv:vor,qn:{w:q.w,s:q.s,e:q.e}}]).slice(-500);return d},T.n+' · '+ent.l);
- status(T.n+' gespeichert'+(d?' · Ansehen '+(d>0?'+':'')+d:'')+'.');const el=document.querySelector('.v1111q');if(el)el.remove();v1111Komp()}
+  if(neu.w!=null)q.w=w1;if(neu.s)q.s=neu.s;const f=(T.S.find(x=>x[0]===q.s)||[0,0,0])[2],e=Math.round(q.w*f);d=e-vor.e;q.e=e;A[key]=q;
+  const z=o.o[k],ch=[],M=d?(d===d0&&P?P:new Map([[k,{d,w:'Ziel'}]])):new Map();for(const [kk,x] of M){const y=o.o[kk];if(!y)continue;const v=y.w,n=v1108Clamp(v+x.d);if(n!==v){y.w=n;ch.push([kk,v,n])}}
+  if(d||vor.s!==q.s)o.log=(o.log||[]).concat([{id:'ev'+Date.now().toString(36),t:new Date().toISOString(),m:'quest',zt:(z?z.n:'')+(d?(ue?' (übergreifend)':' (lokal)'):''),dw:d,g:T.n+' · '+ent.l+': '+v1111QStN(ent.ty,vor.s)+' → '+v1111QStN(ent.ty,q.s)+(vor.w!==q.w?' (Wert '+vor.w+' → '+q.w+')':''),ch,qa:aid,qk:key,qv:vor,qn:{w:q.w,s:q.s,e:q.e}}]).slice(-500);return d},T.n+' · '+ent.l);
+ status(T.n+' gespeichert'+(d?' · Ansehen '+(d>0?'+':'')+d+(ue?' übergreifend ('+P.size+' Fraktionen)':' lokal'):'')+'.');neuB()}
 /* ---------------- Ereignisse */
 function v1111Init(){if(V1111._init)return;V1111._init=1;const ok=()=>V911.tab==='ansehen'&&(typeof V1M==='undefined'||V1M.top==='eco');
  const reset=()=>{V1111.pv=null;const x=document.querySelector('[data-v1111a=ok]');if(x)x.remove()};
