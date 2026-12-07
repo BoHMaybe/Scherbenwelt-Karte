@@ -70,6 +70,9 @@ def slweb(b):
             _a=_t.rfind('<script',0,_xi);_b=_t.find('</script>',_xi)+9;_t=_t[:_a]+_t[_b:]
             if _k=='hd': hd=_t
             else: tl=_t
+    # Panorama der Städte/Fundorte und Darstellung der Heere/Flotten wie in der Spielerfassung (Bilder öffentlich in gh-pages/panorama, darstellung)
+    if 'Web-Fassung: Panorama der Städte' not in tl:
+        _g={'tail':tl};exec(open(os.path.join(HERE,'pano_inject.py'),encoding='utf-8').read(),_g);tl=_g['tail'];print('SL-Webfassung: Panorama und Darstellung eingebaut')
     json.loads(raw2)
     print('SL-Webfassung: %d Verweise auf a/ (%.1f MB), %d nicht öffentliche Einbettungen bleiben'%(st['ref'],st['mb'],st['eingebettet']))
     return (hd+raw2+tl).encode('utf-8')
