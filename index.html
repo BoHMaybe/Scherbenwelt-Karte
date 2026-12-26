@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Scherbenwelt Atlas · Anmeldung</title>
+<link rel="manifest" href="app/manifest.webmanifest"><link rel="apple-touch-icon" href="app/apple-touch-icon.png"><link rel="icon" type="image/png" href="app/icon-192.png">
+<meta name="theme-color" content="#0e0c0a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scherbenwelt"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{--bg:#0e0c0a;--panel:#1b1712;--line:#5a4a30;--gold:#c9a24a;--text:#efe3c6;--muted:#a8987a;--err:#e07a6a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.45 Georgia,'Times New Roman',serif}
+body{display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#2a2118 0%,#0e0c0a 70%)}
+.box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:26px 22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+h1{margin:0 0 4px;font-size:24px;letter-spacing:.04em;color:var(--gold);text-align:center;font-weight:normal}
+.sub{margin:0 0 20px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input[type=text],input[type=password]{width:100%;padding:11px 12px;font:16px system-ui,sans-serif;color:var(--text);background:#120f0b;border:1px solid var(--line);border-radius:6px;outline:none}
+input:focus{border-color:var(--gold)}
+.row{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:14px;color:var(--muted)}
+button{width:100%;margin-top:16px;padding:12px;font:600 16px system-ui,sans-serif;color:#1b1712;background:var(--gold);border:0;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.msg{min-height:20px;margin-top:12px;font:14px system-ui,sans-serif;text-align:center}
+.msg.err{color:var(--err)}
+.bar{height:4px;background:#2a2218;border-radius:2px;margin-top:10px;overflow:hidden;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+</style></head>
+<body>
+<form class="box" id="f" autocomplete="on">
+ <h1>Scherbenwelt Atlas</h1><p class="sub">Anmeldung</p>
+ <label for="u">Benutzername</label><input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+ <label for="p">Passwort</label><input type="password" id="p" name="password" autocomplete="current-password" required>
+ <div class="row"><input type="checkbox" id="r"><label for="r" style="margin:0;color:var(--muted)">Auf diesem Gerät angemeldet bleiben</label></div>
+ <button type="submit" id="b">Anmelden</button>
+ <div class="bar" id="bar"><i id="bi"></i></div>
+ <div class="msg" id="m"></div>
+ <p style="text-align:center;margin:14px 0 0;font:14px system-ui,sans-serif"><a href="app/" style="color:var(--gold)">Als App installieren</a></p>
+ <p style="text-align:center;margin:8px 0 0;font:13px system-ui,sans-serif"><a href="#" id="neu" style="color:var(--muted)">Gerätespeicher leeren und neu laden</a></p>
+</form>
+<script>
+(()=>{
+/* Scherbenwelt Atlas · Login-Hülle (V10.95). Alles in dieser Funktion, damit nach dem Öffnen keine globalen Namen mit dem Atlas kollidieren. Der Atlas liegt verschlüsselt in daten/spieler.bin (Spieler) bzw. im privaten Repo (SL). */
+const ROOT=new URL('./',location.href).href,SLREPO='BoHMaybe/scherbenwelt-sl',SLDIR='sl/teile/',KEY='scherbenweltLogin';
+const $=i=>document.getElementById(i),te=new TextEncoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function msg(t,err){const e=$('m');if(!e)return;e.textContent=t||'';e.className='msg'+(err?' err':'')}
+function prog(x){if(!$('bar'))return;$('bar').style.display=x==null?'none':'block';$('bi').style.width=Math.round((x||0)*100)+'%'}
+async function getJson(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status+' '+u);return r.json()}
+/* V11.98: Abruf mit Wiederholung; ein abgebrochener Abruf wird an der erreichten Stelle fortgesetzt (Range), sonst neu begonnen */
+async function getBuf(u,size,fort,rang){let parts=[],n=0;
+ for(let v=1;;v++){const ac=new AbortController();let wd=null;const wach=()=>{clearTimeout(wd);wd=setTimeout(()=>ac.abort(),20000)};
+  try{wach();const r=await fetch(u,Object.assign({signal:ac.signal},n?{headers:{Range:'bytes='+n+'-'}}:{},rang?{priority:rang}:{}));
+   if(r.status===401||r.status===403||r.status===404)throw new Error('ZUGRIFF');if(!r.ok)throw new Error('HTTP '+r.status);
+   if(n&&r.status!==206){parts=[];n=0}
+   const total=size||(r.status===206?0:+r.headers.get('content-length'))||0;
+   if(!r.body){const a=new Uint8Array(await r.arrayBuffer());parts.push(a);n+=a.length}
+   else{const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;wach();parts.push(value);n+=value.length;if(fort)fort(value.length);else if(total)prog(Math.min(.95,n/total))}}
+   if(size&&n<size)throw new Error('unvollständig');
+   clearTimeout(wd);const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+  catch(e){clearTimeout(wd);if(e.message==='ZUGRIFF'||v>=5)throw e;await new Promise(z=>setTimeout(z,700*v))}}}
+/* Gerätespeicher (IndexedDB): zuletzt geladene Fassung je Rolle; neu geladen wird nur bei geänderter Fassung (Stufe 2b) */
+const DB='scherbenwelt',ST='fassung';
+const DBS=[];
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>{DBS.push(r.result);ok(r.result)};r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function cGet(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+/* alle Verbindungen zum Gerätespeicher schließen (sonst blockieren sie das Leeren bis zum Neuladen) */
+function dbZu(){if(SPAET)SPAET.stopp=true;while(DBS.length){try{DBS.pop().close()}catch(e){}}}
+window.swDbZu=dbZu;
+async function cDel(k){try{const d=await idb();await new Promise(ok=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok})}catch(e){}}
+async function cKeys(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction(ST).objectStore(ST).getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return []}}
+async function cPut(k,v){try{const d=await idb();await new Promise(ok=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok})}catch(e){}}
+async function apiJson(tok,path){const r=await fetch('https://api.github.com/repos/'+SLREPO+'/contents/'+path,{cache:'no-cache',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'}});
+ if(r.status===401||r.status===403||r.status===404)throw new Error('ZUGRIFF');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function unlock(name,pw){
+ let z;try{z=await getJson(ROOT+'zugang/zugaenge.json')}catch(x){throw new Error(/HTTP 404/.test(x.message)?'Noch keine Zugänge eingerichtet.':x.message)}const e=(z.nutzer||{})[name];if(!e)throw new Error('FALSCH');
+ const km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:z.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},k,b64(e.ct));return JSON.parse(new TextDecoder().decode(pt))}catch(x){throw new Error('FALSCH')}}
+/* V11.98: fester Teil der Spielerfassung (daten/f/), je Datei im Gerätespeicher; beschädigte Einträge werden verworfen und neu geholt */
+let KEYF=null;
+/* 26.12.2026: Teile mit drittem Feld (Kennungen) dürfen beim allerersten Laden später kommen: Die Karte öffnet zuerst, der Rest folgt im Hintergrund.
+   Liegen sie schon im Gerätespeicher, ist alles wie bisher sofort da. Wird ein Inhalt vorher gebraucht, holt SWF_HOL genau diese Datei sofort. */
+let SPAET=null;
+async function teilAuf(x,u8,F){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(0,12)},KEYF,u8.slice(12));
+ const o=JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());for(const h in o)F.set(h,o[h])}
+function spaetAn(offen,roh){const S={offen:new Set(offen),F:new Map(),von:new Map(),ges:offen.reduce((a,x)=>a+x.g,0),got:0,stopp:false,fertig:false,sync:0};
+ for(const x of offen)for(let i=0;i<x.h.length;i+=16)S.von.set(x.h.slice(i,i+16),x);
+ S.warte=new Promise(ok=>{S.ok=ok});
+ window.SWF_HOL=t=>t.replace(/~SWF~([0-9a-f]{16})~/g,(m,h)=>{if(!S.F.has(h))spaetSofort(S,S.von.get(h),roh);const v=S.F.get(h);if(v===undefined)throw new Error('Inhalt noch nicht geladen');return v});
+ return S}
+/* Sofortabruf einer Datei (nur falls ein Inhalt gebraucht wird, bevor der Hintergrundabruf dort war) */
+function spaetSofort(S,x,roh){if(!x)throw new Error('Inhalt unbekannt');let b=null;
+ for(let v=0;v<3&&!b;v++){try{const r=new XMLHttpRequest();r.open('GET',ROOT+'daten/f/'+x.n+'.bin',false);r.overrideMimeType('text/plain; charset=x-user-defined');r.send();
+  if(r.status===200&&r.responseText.length===x.g){const t=r.responseText;b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i)&255}}catch(e){}}
+ if(!b)throw new Error('Inhalt noch nicht geladen (keine Verbindung)');
+ const g=aesCtr(roh,b.subarray(0,12),b.subarray(12,b.length-16));if(g[0]!==31||g[1]!==139||g[3]!==0)throw new Error('DATEN');
+ const o=JSON.parse(new TextDecoder().decode(SWECO.inflate(g.subarray(10,g.length-8))));for(const h in o)S.F.set(h,o[h]);S.sync++}
+/* AES-256 im Zählmodus (Entschlüsselung wie bei AES-GCM, Zähler ab 2), ohne Wartezeit nutzbar */
+function aesCtr(key,iv,d){const S=new Uint8Array(256),T=new Uint32Array(256);let p=1,q=1;do{p=p^(p<<1&255)^(p&128?27:0);q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;
+  S[p]=q^(q<<1|q>>7)&255^(q<<2|q>>6)&255^(q<<3|q>>5)&255^(q<<4|q>>4)&255^99}while(p!==1);S[0]=99;
+ for(let i=0;i<256;i++){const s=S[i],x=s<<1^(s&128?283:0);T[i]=(x<<24|s<<16|s<<8|(x^s))>>>0}
+ const W=new Uint32Array(60),sw=w=>(S[w>>>24]<<24|S[w>>>16&255]<<16|S[w>>>8&255]<<8|S[w&255])>>>0;let rc=1;
+ for(let i=0;i<8;i++)W[i]=(key[4*i]<<24|key[4*i+1]<<16|key[4*i+2]<<8|key[4*i+3])>>>0;
+ for(let i=8;i<60;i++){let t=W[i-1];if(i%8===0){t=sw((t<<8|t>>>24)>>>0)^(rc<<24);rc=rc<<1^(rc&128?283:0)}else if(i%8===4)t=sw(t);W[i]=(W[i-8]^t)>>>0}
+ const r8=x=>x>>>8|x<<24,r16=x=>x>>>16|x<<16,r24=x=>x>>>24|x<<8,I=[0,4,8].map(i=>iv[i]<<24|iv[i+1]<<16|iv[i+2]<<8|iv[i+3]),out=new Uint8Array(d.length);
+ for(let o=0,c=2;o<d.length;o+=16,c++){let a=I[0]^W[0],b=I[1]^W[1],e=I[2]^W[2],f=c^W[3],k=4;
+  for(let r=1;r<14;r++,k+=4){const x=T[a>>>24]^r8(T[b>>>16&255])^r16(T[e>>>8&255])^r24(T[f&255])^W[k],y=T[b>>>24]^r8(T[e>>>16&255])^r16(T[f>>>8&255])^r24(T[a&255])^W[k+1],
+    z=T[e>>>24]^r8(T[f>>>16&255])^r16(T[a>>>8&255])^r24(T[b&255])^W[k+2],w=T[f>>>24]^r8(T[a>>>16&255])^r16(T[b>>>8&255])^r24(T[e&255])^W[k+3];a=x;b=y;e=z;f=w}
+  const B=[[a,b,e,f],[b,e,f,a],[e,f,a,b],[f,a,b,e]];
+  for(let j=0;j<4;j++){const v=B[j],w=(S[v[0]>>>24]<<24|S[v[1]>>>16&255]<<16|S[v[2]>>>8&255]<<8|S[v[3]&255])^W[56+j];for(let n=0;n<4;n++){const i=o+4*j+n;if(i<d.length)out[i]=d[i]^(w>>>(24-8*n)&255)}}}
+ return out}
+/* Hintergrundabruf nach dem Öffnen, nachrangig: erst wenn Karte und Bilder da sind (höchstens 6 s) oder das Compendium angetippt wird;
+   bei Verbindungsabbruch weiter, bis alles da ist */
+async function spaetLaden(S){const L=[...S.offen];let next=0;
+ await new Promise(ok=>{S.los=ok;const t0=Date.now(),t=()=>{if(document.readyState==='complete'||Date.now()-t0>6000)setTimeout(ok,400);else setTimeout(t,200)};t()});
+ const eins=async x=>{for(;;){if(S.stopp)return;let n=0;try{const u8=await getBuf(ROOT+'daten/f/'+x.n+'.bin',x.g,d=>{n+=d;S.got+=d},'low');await teilAuf(x,u8,S.F);if(S.stopp)return;S.offen.delete(x);await cPut('f:'+x.n,new Blob([u8]));return}
+   catch(e){S.got-=n;await new Promise(z=>setTimeout(z,5000))}}};
+ const run=async()=>{while(next<L.length)await eins(L[next++])};await Promise.all([run(),run()]);if(!S.stopp){S.fertig=true;S.ok()}}
+/* Compendium angetippt, bevor alles da ist: kurz warten, dann öffnet es sich von selbst */
+function spaetTor(S){let el=null,uhr=0,ziel=null;const weg=()=>{clearInterval(uhr);if(el)el.remove();el=null;ziel=null};
+ window.addEventListener('click',ev=>{if(S.fertig||!ev.isTrusted&&!window.SWF_TEST)return;const b=ev.target&&ev.target.closest&&ev.target.closest('[role=tab]');if(!b)return;
+  if(b.id!=='tabComp'){weg();return}ev.preventDefault();ev.stopImmediatePropagation();if(el)return;ziel=b;if(S.los)S.los();
+  el=document.createElement('div');el.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:9500;font:15px system-ui,sans-serif;background:#1f1b16;color:#f6e7c4;border:1px solid #c9a24a;border-radius:8px;padding:12px 18px;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+  const t=()=>{if(el)el.textContent='Compendium wird geladen … '+Math.min(99,Math.round(100*S.got/S.ges))+' %'};t();uhr=setInterval(t,250);document.body.appendChild(el);
+  S.warte.then(()=>{const z=ziel;weg();if(z)z.click()})},true)}
+async function festLaden(liste,roh,alles){const F=new Map();if(!liste.length)return F;const alt=new Map();
+ for(const x of liste){const c=await cGet('f:'+x.n);if(c&&c.size===x.g)alt.set(x.n,c)}
+ const namen=liste.map(x=>x.n),spaet=alles?[]:liste.filter(x=>x.h&&!alt.has(x.n));if(spaet.length){SPAET=spaetAn(spaet,roh);liste=liste.filter(x=>!spaet.includes(x))}
+ const fehlt=liste.filter(x=>!alt.has(x.n)),ges=fehlt.reduce((a,x)=>a+x.g,0);let got=0;
+ const zeig=d=>{got+=d;if(ges){prog(Math.min(.97,got/ges));msg('Atlas wird geladen … '+(got/1048576).toFixed(1)+' / '+(ges/1048576).toFixed(1)+' MB')}};
+ const auf=(x,u8)=>teilAuf(x,u8,F);
+ const eins=async x=>{const c=alt.get(x.n);if(c){try{await auf(x,new Uint8Array(await c.arrayBuffer()));return}catch(e){await cDel('f:'+x.n)}}
+  const u8=await getBuf(ROOT+'daten/f/'+x.n+'.bin',x.g,zeig);try{await auf(x,u8)}catch(e){throw new Error('DATEN')}await cPut('f:'+x.n,new Blob([u8]))};
+ let next=0;const run=async()=>{while(next<liste.length)await eins(liste[next++])};await Promise.all([run(),run(),run(),run()]);
+ try{const gut=new Set(namen.map(n=>'f:'+n));for(const k of await cKeys())if(typeof k==='string'&&k.startsWith('f:')&&!gut.has(k))await cDel(k)}catch(e){}
+ return F}
+async function openAtlas(P){
+ msg(P.rolle==='sl'?'Spielleiter-Fassung wird geladen …':'Atlas wird geladen …');prog(0);let gzb,stand='',ops=null;
+ if(P.rolle==='sl'){
+  const H={Authorization:'Bearer '+P.tokens.sl,Accept:'application/vnd.github.raw+json'},U='https://api.github.com/repos/'+SLREPO+'/contents/'+SLDIR;
+  let ix;try{ix=await apiJson(P.tokens.sl,SLDIR+'index.json')}catch(e){const c0=await cGet('sl');if(e.message!=='ZUGRIFF'&&c0&&c0.blob)ix={stand:c0.stand,groesse:c0.blob.size};else throw e}prog(0);stand=ix.stand;
+  const c=await cGet('sl');if(c&&c.stand===ix.stand&&c.blob&&c.blob.size===ix.groesse){msg('Spielleiter-Fassung aus dem Gerätespeicher …');gzb=new Blob([await c.blob.arrayBuffer()])}
+  else{
+  const parts=new Array(ix.teile);let next=0,got=0;
+  const one=async i=>{for(let v=1;;v++){try{const r=await fetch(U+'a'+String(i).padStart(3,'0')+'.bin?s='+ix.stand,{headers:H});
+    if(r.status===401||r.status===403||r.status===404)throw new Error('ZUGRIFF');if(!r.ok)throw new Error('HTTP '+r.status);
+    parts[i]=new Uint8Array(await r.arrayBuffer());got+=parts[i].length;prog(Math.min(.97,got/ix.groesse));msg('Spielleiter-Fassung wird geladen … '+Math.round(got/1048576)+' / '+Math.round(ix.groesse/1048576)+' MB');return}
+   catch(e){if(e.message==='ZUGRIFF'||v>=4)throw e;await new Promise(z=>setTimeout(z,800*v))}}};
+  const run=async()=>{while(next<ix.teile)await one(next++)};
+  await Promise.all([run(),run(),run(),run()]);
+  if(got!==ix.groesse)throw new Error('SL-Fassung unvollständig ('+got+' / '+ix.groesse+' Byte)');
+  gzb=new Blob(parts);parts.length=0;await cPut('sl',{stand:ix.stand,blob:gzb})}
+  try{localStorage.setItem('scherbenweltSLSchluessel',P.tokens.sl)}catch(e){}
+  ops={basis:ix.basis||null,seq:0,ops:[]};try{const A=await apiJson(P.tokens.sl,'online/aenderungen.json');if(A&&A.basis&&A.basis===ix.basis)ops={basis:A.basis,seq:A.seq||0,ops:A.ops||[]}}catch(e){}
+ }else{
+  let st='';try{st=(await apiJson((P.tokens||{}).sl||'','steuerung/stand.json')).spieler||''}catch(e){}
+  if(!st)try{st=(await getJson(ROOT+'daten/stand.json')).stand||''}catch(e){}stand=st;
+  const k=await crypto.subtle.importKey('raw',b64(P.schluessel),{name:'AES-GCM'},false,['decrypt']);KEYF=k;
+  const ent=async u8=>{const o=(u8[0]===83&&u8[1]===87&&u8[2]===70&&u8[3]===50)?4:0;return crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(o,o+12)},k,u8.slice(o+12))};
+  let pt=null;
+  for(let lauf=0;lauf<2&&!pt;lauf++){
+   const c=lauf?null:await cGet('spieler');let u8,ausSp=false;
+   if(c&&c.bin&&(!st||c.stand===st)){if(!st)stand=c.stand;u8=new Uint8Array(await c.bin.arrayBuffer());ausSp=true;msg('Atlas aus dem Gerätespeicher …')}
+   else{msg('Atlas wird geladen …');u8=await getBuf(ROOT+'daten/spieler.bin?v='+encodeURIComponent(st));if(st)await cPut('spieler',{stand:st,bin:new Blob([u8])})}
+   try{pt=await ent(u8)}catch(e){if(ausSp){await cDel('spieler');continue}throw new Error('DATEN')}}
+  if(!pt)throw new Error('DATEN');
+  try{const O=await apiJson((P.tokens||{}).sl||'','online/spieler-ops.json');if(O&&O.basis&&O.basis===stand)ops={basis:O.basis,v:O.v||0,ops:O.ops||[]}}catch(e){}
+  gzb=new Blob([pt]);pt=null;
+ }
+ prog(1);msg('Atlas wird geöffnet …');
+ const info={name:P.name,benutzer:P.benutzer||null,rolle:P.rolle,tokens:P.tokens||{},repo:P.repo||null,root:ROOT,stand:stand,v:ops?(ops.v||ops.seq||0):0,basis:ops?ops.basis:null};
+ const pre='<base data-sw href="'+ROOT+'"><link data-sw rel="manifest" href="app/manifest.webmanifest"><link data-sw rel="apple-touch-icon" href="app/apple-touch-icon.png"><meta data-sw name="apple-mobile-web-app-capable" content="yes"><meta data-sw name="apple-mobile-web-app-title" content="Scherbenwelt"><script data-sw>window.SW_LOGIN='+JSON.stringify(info).replace(/</g,'\\u003c')+';window.SW_OPS='+JSON.stringify(ops).replace(/</g,'\\u003c')+';<\/script>';
+ const post='<script data-sw>(function(){var L=window.SW_LOGIN;if(!L)return;var d=document.createElement("div");d.id="swLoginBadge";d.style.cssText="position:fixed;right:8px;bottom:8px;z-index:9000;font:12px system-ui,sans-serif;background:#1f1b16;color:#f6e7c4;border:1px solid #6b5a3a;border-radius:6px;padding:4px 8px;opacity:.85";d.innerHTML="";var s=document.createElement("span");s.textContent=(L.rolle==="sl"?"SL · ":"")+L.name+" · ";var a=document.createElement("a");a.href="#";a.textContent="Abmelden";a.style.color="#e8c56a";a.onclick=function(e){e.preventDefault();try{sessionStorage.removeItem("'+KEY+'");localStorage.removeItem("'+KEY+'");if(L.rolle==="sl")localStorage.removeItem("scherbenweltSLSchluessel")}catch(x){}a.textContent="Abmelden …";a.onclick=function(e){e.preventDefault()};var fertig=false,los=function(){if(fertig)return;fertig=true;location.reload()};try{if(window.swDbZu)window.swDbZu()}catch(x){}try{var q=indexedDB.deleteDatabase("scherbenwelt");q.onsuccess=los;q.onerror=los}catch(x){los()}setTimeout(los,4000)};d.appendChild(s);d.appendChild(a);document.body.appendChild(d)})();<\/script><script data-sw src="app/abfrage.js?v=5817552d74"><\/script>';
+ /* stückweise entpacken und schreiben: der Atlas liegt nie zusätzlich als Ganzes im Speicher (iPhone) */
+ const rd=gzb.stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();
+ let first=await rd.read(),buf=first.done?'':first.value,F=null;
+ if(buf.startsWith('<!--SWF:')||'<!--SWF:'.startsWith(buf)){while(buf.indexOf('-->')<0){const r=await rd.read();if(r.done)break;buf+=r.value}
+  const e=buf.indexOf('-->');if(buf.startsWith('<!--SWF:')&&e>0){const liste=buf.slice(8,e).split(',').filter(Boolean).map(x=>{const y=x.split(':');return {n:y[0],g:+y[1]||0,h:y[2]||''}});buf=buf.slice(e+3);
+   if(liste.some(x=>!/^[0-9a-f]{16}$/.test(x.n)||!/^([0-9a-f]{16})*$/.test(x.h)))throw new Error('DATEN');
+   F=await festLaden(liste,b64(P.schluessel),!!(ops&&ops.ops.length&&/"(pages|relArt)"/.test(JSON.stringify(ops.ops))));prog(1);msg('Atlas wird geöffnet …')}}
+ while(!/<head[^>]*>/i.test(buf)&&buf.length<300000){const r=await rd.read();if(r.done)break;buf+=r.value}
+ if(!/<html/i.test(buf))throw new Error('DATEN');
+ buf=buf.replace(/<head([^>]*)>/i,m=>m+pre);gzb=null;
+ /* Platzhalter des festen Teils stückweise ersetzen; ein Platzhalter (22 Zeichen) wird nie über zwei Stücke getrennt */
+ const RX=/~SWF~([0-9a-f]{16})~/g,ers=t=>F?t.replace(RX,(m,h)=>{const v=F.get(h);if(v===undefined){if(SPAET&&SPAET.von.has(h))return m;throw new Error('DATEN')}return v}):t;
+ const schnitt=t=>{if(!F)return t.length;let c=Math.max(0,t.length-21);const s=c>0?t.lastIndexOf('~SWF~',c-1):-1;if(s>=0&&s+22>c)c=s;if(c>0){const z=t.charCodeAt(c-1);if(z>=0xD800&&z<=0xDBFF)c--}return c};
+ if(F){RX.lastIndex=0;for(const m of buf.matchAll(RX))if(!F.has(m[1])&&!(SPAET&&SPAET.von.has(m[1])))throw new Error('DATEN')}
+ document.open();let c0=schnitt(buf);document.write(ers(buf.slice(0,c0)));buf=buf.slice(c0);
+ for(;;){const r=await rd.read();if(r.done)break;buf+=r.value;if(buf.length<1500000)continue;c0=schnitt(buf);document.write(ers(buf.slice(0,c0)));buf=buf.slice(c0)}
+ if(buf)document.write(ers(buf));buf='';F=null;
+ document.write(post);document.close();
+ if(SPAET){window.SWF_SPAET=SPAET;spaetTor(SPAET);spaetLaden(SPAET)}}
+function saved(){try{return JSON.parse(sessionStorage.getItem(KEY)||localStorage.getItem(KEY)||'null')}catch(e){return null}}
+$('f').addEventListener('submit',async ev=>{ev.preventDefault();const name=$('u').value.trim().toLowerCase(),pw=$('p').value;if(!name||!pw)return;
+ $('b').disabled=true;msg('Anmeldung wird geprüft …');
+ try{const P=await unlock(name,pw);const s=JSON.stringify(P);try{sessionStorage.setItem(KEY,s);if($('r').checked)localStorage.setItem(KEY,s);else localStorage.removeItem(KEY)}catch(e){}await openAtlas(P)}
+ catch(e){prog(null);$('b').disabled=false;
+  msg(e.message==='FALSCH'?'Benutzername oder Passwort falsch.':e.message==='ZUGRIFF'?'Kein Zugriff auf die Spielleiter-Fassung (Schlüssel prüfen).':e.message==='DATEN'?'Atlas-Daten passen nicht zu diesem Zugang (Zugänge neu erzeugen).':'Fehler beim Laden: '+e.message,true)}});
+$('neu').addEventListener('click',ev=>{ev.preventDefault();const a=$('neu');if(a.dataset.l)return;a.dataset.l='1';a.textContent='Gerätespeicher wird geleert …';let f=false;const los=()=>{if(f)return;f=true;location.reload()};dbZu();
+ try{const q=indexedDB.deleteDatabase(DB);q.onsuccess=los;q.onerror=los}catch(e){los()}setTimeout(los,4000)});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT}).catch(()=>{})}catch(e){}
+(async()=>{if(!window.crypto||!crypto.subtle||typeof DecompressionStream==='undefined'||typeof TextDecoderStream==='undefined'){msg('Dieser Browser ist zu alt für den Atlas. Bitte aktuellen Browser verwenden.',true);$('b').disabled=true;return}
+ const P=saved();if(P){$('b').disabled=true;try{await openAtlas(P)}catch(e){prog(null);$('b').disabled=false;try{sessionStorage.removeItem(KEY);localStorage.removeItem(KEY)}catch(x){}msg('Bitte erneut anmelden.',true)}}else $('u').focus()})();
+})();
+</script>
+</body></html>
